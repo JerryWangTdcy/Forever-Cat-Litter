@@ -343,6 +343,9 @@ ns.DEFAULTS = {
         readyAlpha = 1,
         hideReady = false, -- show an icon only while it is on cooldown
         dimUnusable = true, -- tint when out of power / wrong form
+        -- Every tracked ability with its time left in every form (a PvP player, 2026-12-27; owner:
+        -- one switch, off by default). Overrides the rows' offForm while on.
+        allForms = false,
         -- The key bound to the ability on the action bars (player request, 2026-11-24; owner:
         -- an option, off by default).
         keybind = false,

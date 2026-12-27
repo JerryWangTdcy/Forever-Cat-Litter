@@ -2833,6 +2833,77 @@ local function section_cdm_sounds()
 end
 section_cdm_sounds()
 
+local function section_all_forms()
+    -- A PvP player, 2026-12-27: every form's abilities and their time left in every form.
+    local D, CD = ns.modules.Hints.debuffs, ns.modules.Cooldowns
+    local row = CD.rows.cdTop
+    local list = { 1079, 9904, 1235827, 8921, 5570, 8936, 774, 2912 }
+    local knew = {}
+    for _, id in ipairs(list) do
+        knew[id], state.known[id] = state.known[id] or false, true
+    end
+    check(ns.db.icons.allForms == false, "all forms: off by default")
+    ns.db.cdTop.enabled, ns.db.cdTop.source, ns.db.cdTop.offForm = true, "custom", "hide"
+    ns.db.cdTop.list = list
+    setCombat(false)
+    setForm(1)
+    ns.RefreshAll()
+    local function has(id)
+        for _, entry in ipairs(row.displayEntries) do
+            if entry.id == id then return true end
+        end
+        return false
+    end
+    check(has(1079) and not has(1235827) and not has(8921), "all forms: off, the row keeps to the form")
+    check(not D.regrowth.holder:IsShown() and not D.rejuvenation.holder:IsShown() and not D.regrowth.container,
+        "all forms: off, no Regrowth or Rejuvenation timer")
+
+    ns.db.icons.allForms = true
+    ns.RefreshAll()
+    local names = { "rip", "rake", "lacerate", "moonfire", "insectSwarm", "regrowth", "rejuvenation" }
+    for _, form in ipairs({ 1, 8, 31, 3, 0 }) do
+        setForm(form ~= 0 and form or nil)
+        local kind = ns.Forms.kind
+        check(#row.displayEntries == #list, "all forms: every ability in " .. kind)
+        for _, key in ipairs(names) do
+            check(D[key].icon and D[key].container and D[key].holder:IsShown() and D[key].anchoredTo == D[key].icon,
+                "all forms: " .. key .. " timer in " .. kind)
+        end
+        check(D.eclipse.holder:IsShown() == (kind == "moonkin"), "all forms: Eclipse's hint only in Moonkin Form, " .. kind)
+    end
+    check(D.regrowth.container.__unit == "player" and D.regrowth.container.__filter == "HELPFUL|PLAYER"
+        and D.rejuvenation.container.__candidates.includeSpellIDs[25299], "all forms: own HoTs on the player, every rank")
+
+    -- Another form's ability keeps its colours and opacity.
+    local usable = C_Spell.IsSpellUsable
+    C_Spell.IsSpellUsable = function() return false, false end
+    setCombat(true)
+    setForm(8)
+    local icon = CD.FindIcon(ns.Spells.Name(1079))
+    check(icon and icon.texture.__vertex[1] == 1 and icon.texture.__vertex[2] == 1 and icon:GetAlpha() == ns.db.icons.readyAlpha,
+        "all forms: Rip not dimmed or tinted in Bear Form")
+    check(D.rip.holder:IsShown() and D.moonfire.holder:IsShown(), "all forms: timers stay through a combat shift")
+    C_Spell.IsSpellUsable = usable
+    setCombat(false)
+
+    ns.db.hints.showRip = false
+    ns.RefreshAll()
+    check(not D.rip.holder:IsShown(), "all forms: a timer's own switch still counts")
+    ns.db.hints.showRip = true
+    ns.db.icons.allForms = false
+    ns.RefreshAll()
+    check(has(1235827) and not has(1079) and D.lacerate.holder:IsShown() and not D.rip.holder:IsShown()
+        and not D.rejuvenation.holder:IsShown(), "all forms: switched off, everything is as before")
+    for _, id in ipairs(list) do
+        state.known[id] = knew[id] or nil
+    end
+    ns.db.cdTop.list = {}
+    setForm(1)
+    ns.RefreshAll()
+    clean("all forms")
+end
+section_all_forms()
+
 print(string.format("%d passed, %d failed", tally.passed, tally.failed))
 if tally.failed > 0 then
     os.exit(1)

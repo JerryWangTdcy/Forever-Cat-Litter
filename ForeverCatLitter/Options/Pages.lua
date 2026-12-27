@@ -819,6 +819,8 @@ UI.RegisterPage("cooldowns", function() return ns.L["Cooldowns"] end, function(p
         UI.SyncCurrent()
     end }, L["Avoids seeing every cooldown twice. Only this character changes, and the game's setting is put back when you log out. Your tracked list stays: Miao Litter keeps reading it."])
     page:Header(L["BOTH ROWS"], L["Settings shared by both rows"])
+    page:Toggle(L["Every ability and its time left in every form"], "icons.allForms",
+        L["Both rows show everything you track whatever form you are in, and the time left on the icons keeps showing: your bleeds, Moonfire, Insect Swarm, Demoralizing Roar, and your own Regrowth and Rejuvenation on yourself. For playing across forms, PvP for example. While on, \"Abilities the current form cannot cast\" of each row does nothing. Rotation hints stay in their own form."])
     page:Note(L["Shape, border and overlay of the icons are on the General and Appearance page."])
     page:Toggle(L["Countdown numbers"], "icons.showNumbers")
     page:Slider(L["One decimal below (seconds)"], "icons.tenthsBelow", 0, 60, 1, "%d",

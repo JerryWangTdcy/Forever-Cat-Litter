@@ -703,6 +703,7 @@ Hints.HasAuraContainer = HAS_CONTAINER
 local function H()
     return ns.db.hints
 end
+local HOT_WINDOW = 2 -- seconds left on Regrowth / Rejuvenation that show the red border
 local debuffs = {
     rip = { form = "cat", ranks = RANKS.Rip, icons = RANKS.Rip, filter = "HARMFUL|PLAYER",
         on = function() return H().showRip end, window = function() return Numbers().ripWindow end },
@@ -729,7 +730,7 @@ local debuffs = {
     -- On the Roar icon the player added. With forceRoar on, that place belongs to the timer icon
     -- of the cooldown row instead (bearTimers below).
     demoRoar = { form = "bear", shared = true, ranks = RANKS.DemoralizingRoar, icons = RANKS.DemoralizingRoar, filter = "HARMFUL",
-        on = function() return H().bear.demoRoar and not H().bear.forceRoar end, window = function() return H().bear.debuffWindow end },
+        on = function(kind) return H().bear.demoRoar and not (H().bear.forceRoar and kind == "bear") end, window = function() return H().bear.debuffWindow end },
     -- Moonfire and Insect Swarm: in every form that can cast them (game data, Core/Stances.lua:
     -- caster and moonkin), not moonkin only (player report, 2026-12-08: a caster-form balance
     -- spec saw the icons without the time left; owner: show them where they can be cast).
@@ -737,6 +738,11 @@ local debuffs = {
         on = function() return H().moonkin.moonfire end, window = function() return H().moonkin.dotWindow end },
     insectSwarm = { castable = true, ranks = RANKS.InsectSwarm, icons = RANKS.InsectSwarm, filter = "HARMFUL|PLAYER",
         on = function() return H().moonkin.insectSwarm end, window = function() return H().moonkin.dotWindow end },
+    -- The player's own, on the player; only with icons.allForms, so nothing changes without it.
+    regrowth = { allFormsOnly = true, ranks = RANKS.Regrowth, icons = RANKS.Regrowth, unit = "player", filter = "HELPFUL|PLAYER",
+        on = function() return true end, window = function() return HOT_WINDOW end },
+    rejuvenation = { allFormsOnly = true, ranks = RANKS.Rejuvenation, icons = RANKS.Rejuvenation, unit = "player", filter = "HELPFUL|PLAYER",
+        on = function() return true end, window = function() return HOT_WINDOW end },
     eclipse = { form = "moonkin", ranks = RANKS.EclipseTriggered, icons = RANKS.Starfire, unit = "player", filter = "HELPFUL",
         present = true, hint = true, on = function() return H().moonkin.eclipse end, window = function() return 0 end },
 }
@@ -1062,12 +1068,16 @@ Hints.FindIcon = FindIcon
 
 local function AnchorDebuffs()
     local kind = ns.Forms.kind
+    local allForms = ns.db.icons.allForms
     for key, debuff in pairs(debuffs) do
         local here
         -- Timers go by their own switch only; `hint` entries (Eclipse's border) are rotation
         -- hints and follow the form's hint switch too.
-        if debuff.anyForm then
+        -- icons.allForms: every timer in every form; the hints keep to their own form.
+        if debuff.anyForm or (allForms and not debuff.hint) then
             here = debuff.on(kind)
+        elseif debuff.allFormsOnly then
+            here = false
         elseif debuff.castable then
             here = S.UsableInForm(debuff.ranks[1], kind) and debuff.on(kind)
         else

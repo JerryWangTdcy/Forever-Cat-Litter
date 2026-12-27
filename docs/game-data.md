@@ -69,6 +69,8 @@ Omen of Clarity 16864 (talent), Clearcasting 16870 (buff): 15 s, one charge.
 | Moonfire | 8921, 8924-8929, 9833, 9834, 9835 |
 | Insect Swarm | 5570, 24974, 24975, 24976, 24977 |
 | Eclipse (buff on the druid) | 408255 |
+| Regrowth (own, on the druid) | 8936, 8938-8941, 9750, 9856-9858 |
+| Rejuvenation (own, on the druid) | 774, 1058, 1430, 2090, 2091, 3627, 8910, 9839-9841, 25299 |
 
 Bear and moonkin hint spells: Primal Bite 407995 / 1238069 / 1238070, Maul 6807-9881, Enrage
 5229, Barkskin 22812, Frenzied Regeneration 22842, Starfire 2912-25298, Innervate 29166 (all

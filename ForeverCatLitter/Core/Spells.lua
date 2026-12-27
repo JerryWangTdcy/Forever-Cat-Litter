@@ -143,6 +143,11 @@ S.COOLDOWNS = {
     -- Starfire has no cooldown, so the Cooldown Manager doesn't offer it, and Eclipse's border and
     -- charges had no icon to show on (Pelluma, 2026-11-28). In the list only, never a default.
     { id = 2912, forms = "caster" }, -- Starfire
+    -- No cooldown either, so no icon for their time left. In the list only, never a default.
+    { id = 8921, forms = "caster" }, -- Moonfire
+    { id = 5570, forms = "caster" }, -- Insect Swarm
+    { id = 8936, forms = "caster" }, -- Regrowth
+    { id = 774, forms = "caster" }, -- Rejuvenation
     { id = 20580, row = "bottom", forms = "any" }, -- Shadowmeld
 }
 

@@ -143,6 +143,7 @@ local function BuildEntries(rowKey)
     end
 
     local kind = ns.Forms.kind
+    local allForms = ns.db.icons.allForms
     local entries, seen = {}, {}
     for _, value in ipairs(raw) do
         local entry
@@ -154,9 +155,11 @@ local function BuildEntries(rowKey)
             if spellID then
                 -- Castable in this form? From the game data (Core/Stances.lua), for any druid
                 -- spell; items, racials and unknown spells count as usable everywhere.
-                local offForm = cfg.offForm ~= "show" and not S.UsableInForm(spellID, kind)
+                local otherForm = not S.UsableInForm(spellID, kind)
+                local offForm = otherForm and cfg.offForm ~= "show" and not allForms
                 if not (offForm and cfg.offForm == "hide") then
-                    entry = { kind = "spell", id = spellID, offForm = offForm and cfg.offForm == "dim" }
+                    entry = { kind = "spell", id = spellID, offForm = offForm and cfg.offForm == "dim",
+                        otherForm = otherForm }
                 end
             end
         elseif type(value) == "string" then
@@ -550,9 +553,12 @@ local function UpdateSpell(icon, entry, cfg)
     if not onCooldown and cfg.dimUnusable and C_Spell.IsSpellUsable then
         local ok, usable, noPower = pcall(C_Spell.IsSpellUsable, spellID)
         if ok and not ns.IsSecret(usable) and not ns.IsSecret(noPower) then
-            if noPower then
+            -- icons.allForms: another form's ability keeps its colours. "Not usable" says nothing
+            -- then (some caster spells have no form data, Regrowth for one).
+            local all = cfg.allForms
+            if noPower and not (all and entry.otherForm) then
                 r, g, b = NO_POWER[1], NO_POWER[2], NO_POWER[3]
-            elseif not usable then
+            elseif not usable and not noPower and not all then
                 r, g, b = UNUSABLE[1], UNUSABLE[2], UNUSABLE[3]
             end
         end

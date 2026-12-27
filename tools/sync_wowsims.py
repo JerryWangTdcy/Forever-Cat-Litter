@@ -39,6 +39,7 @@ SPELLS = [
     "Rip", "Rake", "FerociousBite", "Shred", "Lacerate", "FaerieFire", "DemoralizingRoar",
     "Maul", "PrimalBite", "Enrage", "Barkskin", "FrenziedRegeneration", "Moonfire",
     "InsectSwarm", "Starfire", "Innervate", "EclipseTriggered", "NaturesGraceTriggered", "Pounce", "PounceBleed",
+    "Regrowth", "Rejuvenation",
 ]
 
 # Rotation numbers: (APL file, variable name in the APL) per addon setting. Seconds and percent

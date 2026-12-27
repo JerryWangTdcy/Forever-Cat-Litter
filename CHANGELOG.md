@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.9
+
+- New switch, off by default: "Every ability and its time left in every form" (Cooldowns > Both rows).
+  Both rows show everything you track in any form, and the time left on your bleeds, Moonfire, Insect
+  Swarm and Demoralizing Roar keeps showing after you shapeshift. It also adds the time left of your
+  own Regrowth and Rejuvenation on yourself. Made for playing across forms, such as PvP.
+- "Add from the druid list" now offers Moonfire, Insect Swarm, Regrowth and Rejuvenation.
+
 ## 1.9.8
 
 - Cooldown icons: the countdown could go missing while a spell was still on cooldown, when the game
